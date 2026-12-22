@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camp Asquam Family Tree</title>
+  <style>
+    :root {
+      --forest-dark: #132a1d;
+      --forest-bg: #1b3a29;
+      --forest-card: #234934;
+      --forest-card-hover: #2c5a40;
+      --forest-border: #3a6b4f;
+      --camp-yellow: #f5d042;
+      --camp-yellow-soft: #fae588;
+      --camp-cream: #f4f1de;
+      --text-muted: #c6d8cc;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--forest-bg);
+      color: var(--camp-cream);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, var(--forest-dark) 0%, var(--forest-bg) 100%);
+      border-bottom: 2px solid var(--camp-yellow);
+      padding: 2rem 1.25rem 1.5rem;
+      text-align: center;
+    }
+
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+    }
+
+    #camp-logo {
+      max-height: 84px;
+      width: auto;
+      display: block;
+    }
+
+    .logo-fallback {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--camp-yellow);
+      background: var(--forest-card);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--camp-yellow);
+    }
+
+    h1 {
+      color: var(--camp-yellow);
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      letter-spacing: 0.04em;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      color: var(--camp-yellow-soft);
+      font-size: 1rem;
+      margin-top: 0.35rem;
+      opacity: 0.92;
+    }
+
+    /* Controls Bar */
+    .controls {
+      max-width: 1120px;
+      margin: 1.25rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .search-input {
+      width: min(320px, 100%);
+      padding: 0.6rem 0.95rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--forest-border);
+      background: var(--forest-dark);
+      color: var(--camp-cream);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--camp-yellow);
+    }
+
+    .btn {
+      padding: 0.6rem 1.05rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--camp-yellow);
+      background: transparent;
+      color: var(--camp-yellow);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--camp-yellow);
+      color: var(--forest-dark);
+    }
+
+    .btn-primary {
+      background: var(--camp-yellow);
+      color: var(--forest-dark);
+    }
+
+    .btn-primary:hover {
+      background: var(--camp-yellow-soft);
+      border-color: var(--camp-yellow-soft);
+    }
+
+    .hint {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Tree Container */
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .generation-section {
+      margin-bottom: 2.5rem;
+      padding: 1.25rem 1.25rem 1.5rem;
+      border-radius: 16px;
+      background: rgba(19, 42, 29, 0.55);
+      border: 1px solid var(--forest-border);
+    }
+
+    .generation-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid rgba(245, 208, 66, 0.35);
+    }
+
+    .generation-badge {
+      background: var(--camp-yellow);
+      color: var(--forest-dark);
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .generation-count {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .cards-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+      justify-content: center;
+    }
+
+    /* Family Unit (Couples stay grouped together) */
+    .family-unit {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.55rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(245, 208, 66, 0.25);
+    }
+
+    .family-unit.single {
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+
+    .spouse-connector {
+      display: flex;
+      align-items: center;
+      color: var(--camp-yellow);
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 0 0.15rem;
+    }
+
+    /* Person Card */
+    .person-card {
+      width: 205px;
+      background: var(--forest-card);
+      border: 1.5px solid var(--forest-border);
+      border-radius: 12px;
+      padding: 1rem 0.85rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .person-card:hover {
+      transform: translateY(-3px);
+      background: var(--forest-card-hover);
+      border-color: var(--camp-yellow);
+      box-shadow: var(--shadow);
+    }
+
+    .person-card.is-selected {
+      border: 2px solid var(--camp-yellow);
+      box-shadow: 0 0 0 3px rgba(245, 208, 66, 0.25);
+    }
+
+    .person-card.is-related {
+      border-color: var(--camp-yellow-soft);
+      background: #2c5b41;
+    }
+
+    .person-card.is-dimmed {
+      opacity: 0.32;
+    }
+
+    .avatar {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 2.5px solid var(--camp-yellow);
+      overflow: hidden;
+      margin-bottom: 0.7rem;
+      background: var(--forest-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-initials {
+      color: var(--camp-yellow);
+      font-weight: 800;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+    }
+
+    .person-name {
+      color: var(--camp-yellow);
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .person-years {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .person-parents {
+      font-size: 0.76rem;
+      color: var(--camp-cream);
+      opacity: 0.85;
+      margin-top: auto;
+      padding-top: 0.35rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      width: 100%;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 20, 13, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--forest-dark);
+      border: 2px solid var(--camp-yellow);
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.9rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: var(--camp-yellow);
+      font-size: 1.6rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal h2 {
+      color: var(--camp-yellow);
+      margin-bottom: 0.75rem;
+      padding-right: 1.75rem;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .detail-meta p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .detail-note {
+      background: var(--forest-card);
+      border-left: 3px solid var(--camp-yellow);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    .relation-group {
+      margin-top: 0.85rem;
+    }
+
+    .relation-group h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--camp-yellow-soft);
+      margin-bottom: 0.35rem;
+    }
+
+    .relation-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .chip {
+      background: var(--forest-card);
+      border: 1px solid var(--forest-border);
+      color: var(--camp-cream);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--camp-yellow);
+      color: var(--camp-yellow);
+    }
+
+    /* Form inside Data Manager Modal */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.82rem;
+      color: var(--camp-yellow-soft);
+      font-weight: 600;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--forest-border);
+      background: var(--forest-bg);
+      color: var(--camp-cream);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1.1rem;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--forest-border);
+      margin: 1.25rem 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--forest-border);
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .person-card {
+        width: 100%;
+        max-width: 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-wrap">
+      <!-- Drop your Camp Asquam logo into the repository root as logo.png -->
+      <img
+        id="camp-logo"
+        src="logo.png"
+        alt="Camp Asquam Logo"
+        onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
+      />
+      <div id="logo-fallback" class="logo-fallback" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L6 10h4l-5 7h5v5h4v-5h5l-5-7h4L12 2z"></path>
+        </svg>
+      </div>
+    </div>
+
+    <h1 id="site-title">Camp Asquam Family Tree</h1>
+    <p id="site-subtitle" class="subtitle">Generations gathered around the lake</p>
+
+    <div class="controls">
+      <input
+        id="search-input"
+        class="search-input"
+        type="search"
+        placeholder="Search by name or camp memory..."
+        aria-label="Search family members"
+      />
+      <button id="clear-focus-btn" class="btn" style="display: none;">Clear Highlight</button>
+      <button id="open-manager-btn" class="btn btn-primary">Update Tree Data</button>
+    </div>
+    <p class="hint">Hover over any card to highlight parents, spouse, and children. Click a card for details.</p>
+  </header>
+
+  <main id="tree-container"></main>
+
+  <footer>
+    Camp Asquam Family Tree &bull; Hosted on GitHub Pages
+  </footer>
+
+  <!-- Person Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="modal-close" data-close="detail-modal" aria-label="Close">&times;</button>
+      <div id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Update Tree Data Modal -->
+  <div id="manager-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="modal-close" data-close="manager-modal" aria-label="Close">&times;</button>
+      <h2>Update Tree Data</h2>
+      <p style="font-size: 0.9rem; color: var(--text-muted);">
+        Add someone below, then click <strong>Download family.json</strong> and replace the file in your GitHub repository.
+      </p>
+
+      <form id="add-person-form" class="form-grid">
+        <div class="form-field full">
+          <label for="f-name">Full Name</label>
+          <input id="f-name" type="text" required placeholder="e.g., Eleanor Whitman" />
+        </div>
+        <div class="form-field">
+          <label for="f-gen">Generation</label>
+          <input id="f-gen" type="number" min="1" max="12" value="3" required />
+        </div>
+        <div class="form-field">
+          <label for="f-years">Years</label>
+          <input id="f-years" type="text" placeholder="e.g., 1988 – Present" />
+        </div>
+        <div class="form-field full">
+          <label for="f-photo">Photo Path (optional)</label>
+          <input id="f-photo" type="text" placeholder="e.g., photos/eleanor.jpg" />
+        </div>
+        <div class="form-field">
+          <label for="f-parent1">Parent 1 (optional)</label>
+          <select id="f-parent1"></select>
+        </div>
+        <div class="form-field">
+          <label for="f-parent2">Parent 2 (optional)</label>
+          <select id="f-parent2"></select>
+        </div>
+        <div class="form-field full">
+          <label for="f-spouse">Spouse / Partner (optional)</label>
+          <select id="f-spouse"></select>
+        </div>
+        <div class="form-field full">
+          <label for="f-note">Camp Asquam Note / Memory (optional)</label>
+          <textarea id="f-note" rows="2" placeholder="Favorite cabin, tradition, or memory..."></textarea>
+        </div>
+        <div class="form-field full">
+          <button type="submit" class="btn btn-primary">Add to Tree</button>
+        </div>
+      </form>
+
+      <hr class="divider" />
+
+      <div class="modal-actions">
+        <button id="download-json-btn" class="btn btn-primary" type="button">Download family.json</button>
+        <label class="btn" for="upload-json-input">Load family.json</label>
+        <input id="upload-json-input" type="file" accept=".json" style="display: none;" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Fallback sample data used only if family.json cannot be fetched (e.g., opened directly via file://)
+    const FALLBACK_DATA = {
+  "title": "Camp Asquam Family Tree",
+  "subtitle": "Generations gathered around the lake",
+  "people": [
+    {
+      "id": "p1",
+      "name": "Arthur Whitman",
+      "generation": 1,
+      "years": "1924 – 2004",
+      "photo": "photos/arthur.jpg",
+      "spouseId": "p2",
+      "parentIds": [],
+      "note": "Built the original main cabin and boathouse at Camp Asquam."
+    },
+    {
+      "id": "p2",
+      "name": "Evelyn Whitman",
+      "generation": 1,
+      "years": "1926 – 2011",
+      "photo": "photos/evelyn.jpg",
+      "spouseId": "p1",
+      "parentIds": [],
+      "note": "Started the tradition of Sunday blueberry pancakes on the porch."
+    },
+    {
+      "id": "p3",
+      "name": "Robert Whitman",
+      "generation": 2,
+      "years": "1951 – Present",
+      "photo": "photos/robert.jpg",
+      "spouseId": "p4",
+      "parentIds": [
+        "p1",
+        "p2"
+      ],
+      "note": "Keeper of the camp logbook and wooden canoe fleet."
+    },
+    {
+      "id": "p4",
+      "name": "Margaret Whitman",
+      "generation": 2,
+      "years": "1953 – Present",
+      "photo": "photos/margaret.jpg",
+      "spouseId": "p3",
+      "parentIds": [],
+      "note": "Organizes the annual Fourth of July dock dinner."
+    },
+    {
+      "id": "p5",
+      "name": "Susan Mercer",
+      "generation": 2,
+      "years": "1955 – Present",
+      "photo": "photos/susan.jpg",
+      "spouseId": "p6",
+      "parentIds": [
+        "p1",
+        "p2"
+      ],
+      "note": "Leads early morning swims out to the raft."
+    },
+    {
+      "id": "p6",
+      "name": "David Mercer",
+      "generation": 2,
+      "years": "1954 – Present",
+      "photo": "photos/david.jpg",
+      "spouseId": "p5",
+      "parentIds": [],
+      "note": "Chief grill master and cribbage champion."
+    },
+    {
+      "id": "p7",
+      "name": "Claire Whitman",
+      "generation": 3,
+      "years": "1980 – Present",
+      "photo": "photos/claire.jpg",
+      "spouseId": "p8",
+      "parentIds": [
+        "p3",
+        "p4"
+      ],
+      "note": "Restored the bunkhouse shutters in 2018."
+    },
+    {
+      "id": "p8",
+      "name": "Daniel Brooks",
+      "generation": 3,
+      "years": "1979 – Present",
+      "photo": "photos/daniel.jpg",
+      "spouseId": "p7",
+      "parentIds": [],
+      "note": "Always first up for dawn fishing off the point."
+    },
+    {
+      "id": "p9",
+      "name": "Thomas Whitman",
+      "generation": 3,
+      "years": "1983 – Present",
+      "photo": "photos/thomas.jpg",
+      "spouseId": "",
+      "parentIds": [
+        "p3",
+        "p4"
+      ],
+      "note": "Maintains the trail to the lookout."
+    },
+    {
+      "id": "p10",
+      "name": "Hannah Mercer",
+      "generation": 3,
+      "years": "1985 – Present",
+      "photo": "photos/hannah.jpg",
+      "spouseId": "",
+      "parentIds": [
+        "p5",
+        "p6"
+      ],
+      "note": "Photographs every summer reunion."
+    },
+    {
+      "id": "p11",
+      "name": "Leo Brooks",
+      "generation": 4,
+      "years": "2012 – Present",
+      "photo": "photos/leo.jpg",
+      "spouseId": "",
+      "parentIds": [
+        "p7",
+        "p8"
+      ],
+      "note": "Earned his canoe captain badge at age 10."
+    },
+    {
+      "id": "p12",
+      "name": "Maya Brooks",
+      "generation": 4,
+      "years": "2015 – Present",
+      "photo": "photos/maya.jpg",
+      "spouseId": "",
+      "parentIds": [
+        "p7",
+        "p8"
+      ],
+      "note": "Unbeaten at camp scavenger hunts."
+    }
+  ]
+};
+
+    let treeData = FALLBACK_DATA;
+    let searchQuery = "";
+    let lockedPersonId = null;
+
+    function ordinal(n) {
+      const s = ["th", "st", "nd", "rd"];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
+    function getInitials(name) {
+      return (name || "?")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function byId(id) {
+      return treeData.people.find((p) => p.id === id);
+    }
+
+    function getImmediateRelations(personId) {
+      const person = byId(personId);
+      if (!person) return new Set();
+      const related = new Set([personId]);
+
+      if (person.spouseId) related.add(person.spouseId);
+      (person.parentIds || []).forEach((pid) => related.add(pid));
+
+      treeData.people.forEach((other) => {
+        if ((other.parentIds || []).includes(personId)) related.add(other.id);
+        if (other.spouseId === personId) related.add(other.id);
+      });
+
+      return related;
+    }
+
+    function createAvatarHtml(person) {
+      const initials = escapeHtml(getInitials(person.name));
+      if (person.photo) {
+        return `
+          <div class="avatar">
+            <img
+              src="${escapeHtml(person.photo)}"
+              alt="${escapeHtml(person.name)}"
+              onerror="this.replaceWith(Object.assign(document.createElement('span'), {className:'avatar-initials', textContent:'${initials}'}));"
+            />
+          </div>
+        `;
+      }
+      return `<div class="avatar"><span class="avatar-initials">${initials}</span></div>`;
+    }
+
+    function createPersonCard(person) {
+      const parentNames = (person.parentIds || [])
+        .map((pid) => byId(pid)?.name)
+        .filter(Boolean);
+
+      const card = document.createElement("div");
+      card.className = "person-card";
+      card.dataset.id = person.id;
+      card.innerHTML = `
+        ${createAvatarHtml(person)}
+        <div class="person-name">${escapeHtml(person.name)}</div>
+        <div class="person-years">${escapeHtml(person.years || "")}</div>
+        ${parentNames.length ? `<div class="person-parents">Child of ${escapeHtml(parentNames.join(" & "))}</div>` : ""}
+      `;
+
+      card.addEventListener("mouseenter", () => {
+        if (!lockedPersonId) applyHighlight(person.id);
+      });
+      card.addEventListener("mouseleave", () => {
+        if (!lockedPersonId) clearHighlight();
+      });
+      card.addEventListener("click", () => {
+        lockedPersonId = person.id;
+        applyHighlight(person.id);
+        document.getElementById("clear-focus-btn").style.display = "inline-block";
+        openDetailModal(person.id);
+      });
+
+      return card;
+    }
+
+    function applyHighlight(personId) {
+      const related = getImmediateRelations(personId);
+      document.querySelectorAll(".person-card").forEach((card) => {
+        const id = card.dataset.id;
+        card.classList.remove("is-selected", "is-related", "is-dimmed");
+        if (id === personId) {
+          card.classList.add("is-selected");
+        } else if (related.has(id)) {
+          card.classList.add("is-related");
+        } else {
+          card.classList.add("is-dimmed");
+        }
+      });
+    }
+
+    function clearHighlight() {
+      document.querySelectorAll(".person-card").forEach((card) => {
+        card.classList.remove("is-selected", "is-related", "is-dimmed");
+      });
+    }
+
+    function renderTree() {
+      document.getElementById("site-title").textContent = treeData.title || "Camp Asquam Family Tree";
+      document.getElementById("site-subtitle").textContent = treeData.subtitle || "";
+
+      const container = document.getElementById("tree-container");
+      container.innerHTML = "";
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = treeData.people.filter((p) => {
+        if (!q) return true;
+        return (
+          (p.name || "").toLowerCase().includes(q) ||
+          (p.note || "").toLowerCase().includes(q) ||
+          (p.years || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">No family members match "${escapeHtml(searchQuery)}".</div>`;
+        return;
+      }
+
+      const generations = [...new Set(filtered.map((p) => Number(p.generation) || 1))].sort((a, b) => a - b);
+
+      generations.forEach((gen) => {
+        const genPeople = filtered.filter((p) => (Number(p.generation) || 1) === gen);
+        const section = document.createElement("section");
+        section.className = "generation-section";
+
+        const header = document.createElement("div");
+        header.className = "generation-header";
+        header.innerHTML = `
+          <span class="generation-badge">${ordinal(gen)} Generation</span>
+          <span class="generation-count">${genPeople.length} ${genPeople.length === 1 ? "member" : "members"}</span>
+        `;
+        section.appendChild(header);
+
+        const grid = document.createElement("div");
+        grid.className = "cards-grid";
+
+        const renderedIds = new Set();
+        genPeople.forEach((person) => {
+          if (renderedIds.has(person.id)) return;
+          renderedIds.add(person.id);
+
+          const spouse = person.spouseId ? genPeople.find((p) => p.id === person.spouseId && !renderedIds.has(p.id)) : null;
+
+          if (spouse) {
+            renderedIds.add(spouse.id);
+            const unit = document.createElement("div");
+            unit.className = "family-unit";
+            unit.appendChild(createPersonCard(person));
+            const conn = document.createElement("div");
+            conn.className = "spouse-connector";
+            conn.textContent = "&";
+            conn.setAttribute("aria-label", "married to");
+            unit.appendChild(conn);
+            unit.appendChild(createPersonCard(spouse));
+            grid.appendChild(unit);
+          } else {
+            const unit = document.createElement("div");
+            unit.className = "family-unit single";
+            unit.appendChild(createPersonCard(person));
+            grid.appendChild(unit);
+          }
+        });
+
+        section.appendChild(grid);
+        container.appendChild(section);
+      });
+
+      if (lockedPersonId && byId(lockedPersonId)) {
+        applyHighlight(lockedPersonId);
+      }
+    }
+
+    function openDetailModal(personId) {
+      const person = byId(personId);
+      if (!person) return;
+
+      const spouse = person.spouseId ? byId(person.spouseId) : null;
+      const parents = (person.parentIds || []).map(byId).filter(Boolean);
+      const children = treeData.people.filter((p) => (p.parentIds || []).includes(person.id));
+
+      const makeChips = (list) =>
+        list
+          .map((p) => `<button class="chip" type="button" data-jump="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`)
+          .join("");
+
+      const body = document.getElementById("detail-body");
+      body.innerHTML = `
+        <div class="detail-header">
+          ${createAvatarHtml(person)}
+          <div class="detail-meta">
+            <h2>${escapeHtml(person.name)}</h2>
+            <p>${ordinal(Number(person.generation) || 1)} Generation ${person.years ? "&bull; " + escapeHtml(person.years) : ""}</p>
+          </div>
+        </div>
+        ${person.note ? `<div class="detail-note">${escapeHtml(person.note)}</div>` : ""}
+        ${spouse ? `<div class="relation-group"><h3>Spouse / Partner</h3><div class="relation-chips">${makeChips([spouse])}</div></div>` : ""}
+        ${parents.length ? `<div class="relation-group"><h3>Parents</h3><div class="relation-chips">${makeChips(parents)}</div></div>` : ""}
+        ${children.length ? `<div class="relation-group"><h3>Children</h3><div class="relation-chips">${makeChips(children)}</div></div>` : ""}
+      `;
+
+      body.querySelectorAll("[data-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.jump;
+          lockedPersonId = targetId;
+          applyHighlight(targetId);
+          openDetailModal(targetId);
+        });
+      });
+
+      document.getElementById("detail-modal").classList.add("open");
+    }
+
+    function populatePersonSelects() {
+      const selects = ["f-parent1", "f-parent2", "f-spouse"];
+      const sorted = [...treeData.people].sort((a, b) => a.generation - b.generation || a.name.localeCompare(b.name));
+      selects.forEach((id) => {
+        const el = document.getElementById(id);
+        el.innerHTML = `<option value="">None</option>` +
+          sorted.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${ordinal(p.generation)} Gen)</option>`).join("");
+      });
+    }
+
+    // Event Listeners
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderTree();
+    });
+
+    document.getElementById("clear-focus-btn").addEventListener("click", () => {
+      lockedPersonId = null;
+      clearHighlight();
+      document.getElementById("clear-focus-btn").style.display = "none";
+    });
+
+    document.getElementById("open-manager-btn").addEventListener("click", () => {
+      populatePersonSelects();
+      document.getElementById("manager-modal").classList.add("open");
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.remove("open");
+      });
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    document.getElementById("add-person-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newId = "p" + Date.now();
+      const parentIds = [
+        document.getElementById("f-parent1").value,
+        document.getElementById("f-parent2").value
+      ].filter(Boolean);
+      const spouseId = document.getElementById("f-spouse").value;
+
+      const newPerson = {
+        id: newId,
+        name: document.getElementById("f-name").value.trim(),
+        generation: Number(document.getElementById("f-gen").value) || 1,
+        years: document.getElementById("f-years").value.trim(),
+        photo: document.getElementById("f-photo").value.trim(),
+        spouseId,
+        parentIds,
+        note: document.getElementById("f-note").value.trim()
+      };
+
+      treeData.people.push(newPerson);
+
+      if (spouseId) {
+        const partner = byId(spouseId);
+        if (partner && !partner.spouseId) partner.spouseId = newId;
+      }
+
+      e.target.reset();
+      populatePersonSelects();
+      renderTree();
+    });
+
+    document.getElementById("download-json-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(treeData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "family.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("upload-json-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.people)) throw new Error("Missing people array");
+          treeData = parsed;
+          populatePersonSelects();
+          renderTree();
+          document.getElementById("manager-modal").classList.remove("open");
+        } catch (err) {
+          alert("Could not read that JSON file. Make sure it has a 'people' array.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Load family.json from GitHub Pages (falls back to built-in sample if opened offline)
+    fetch("family.json", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data) => {
+        if (data && Array.isArray(data.people)) treeData = data;
+      })
+      .catch(() => {
+        // Offline / file:// preview falls back cleanly to FALLBACK_DATA
+      })
+      .finally(() => {
+        renderTree();
+      });
+  </script>
+</body>
+</html>

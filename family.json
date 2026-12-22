@@ -1,0 +1,147 @@
+{
+  "title": "Camp Asquam Family Tree",
+  "subtitle": "Generations gathered around the lake",
+  "people": [
+    {
+      "id": "p1",
+      "name": "Arthur Whitman",
+      "generation": 1,
+      "years": "1924 – 2004",
+      "photo": "photos/arthur.jpg",
+      "spouseId": "p2",
+      "parentIds": [],
+      "note": "Built the original main cabin and boathouse at Camp Asquam."
+    },
+    {
+      "id": "p2",
+      "name": "Evelyn Whitman",
+      "generation": 1,
+      "years": "1926 – 2011",
+      "photo": "photos/evelyn.jpg",
+      "spouseId": "p1",
+      "parentIds": [],
+      "note": "Started the tradition of Sunday blueberry pancakes on the porch."
+    },
+    {
+      "id": "p3",
+      "name": "Robert Whitman",
+      "generation": 2,
+      "years": "1951 – Present",
+      "photo": "photos/robert.jpg",
+      "spouseId": "p4",
+      "parentIds": [
+        "p1",
+        "p2"
+      ],
+      "note": "Keeper of the camp logbook and wooden canoe fleet."
+    },
+    {
+      "id": "p4",
+      "name": "Margaret Whitman",
+      "generation": 2,
+      "years": "1953 – Present",
+      "photo": "photos/margaret.jpg",
+      "spouseId": "p3",
+      "parentIds": [],
+      "note": "Organizes the annual Fourth of July dock dinner."
+    },
+    {
+      "id": "p5",
+      "name": "Susan Mercer",
+      "generation": 2,
+      "years": "1955 – Present",
+      "photo": "photos/susan.jpg",
+      "spouseId": "p6",
+      "parentIds": [
+        "p1",
+        "p2"
+      ],
+      "note": "Leads early morning swims out to the raft."
+    },
+    {
+      "id": "p6",
+      "name": "David Mercer",
+      "generation": 2,
+      "years": "1954 – Present",
+      "photo": "photos/david.jpg",
+      "spouseId": "p5",
+      "parentIds": [],
+      "note": "Chief grill master and cribbage champion."
+    },
+    {
+      "id": "p7",
+      "name": "Claire Whitman",
+      "generation": 3,
+      "years": "1980 – Present",
+      "photo": "photos/claire.jpg",
+      "spouseId": "p8",
+      "parentIds": [
+        "p3",
+        "p4"
+      ],
+      "note": "Restored the bunkhouse shutters in 2018."
+    },
+    {
+      "id": "p8",
+      "name": "Daniel Brooks",
+      "generation": 3,
+      "years": "1979 – Present",
+      "photo": "photos/daniel.jpg",
+      "spouseId": "p7",
+      "parentIds": [],
+      "note": "Always first up for dawn fishing off the point."
+    },
+    {
+      "id": "p9",
+      "name": "Thomas Whitman",
+      "generation": 3,
+      "years": "1983 – Present",
+      "photo": "photos/thomas.jpg",
+      "spouseId": "",
+      "parentIds": [
+        "p3",
+        "p4"
+      ],
+      "note": "Maintains the trail to the lookout."
+    },
+    {
+      "id": "p10",
+      "name": "Hannah Mercer",
+      "generation": 3,
+      "years": "1985 – Present",
+      "photo": "photos/hannah.jpg",
+      "spouseId": "",
+      "parentIds": [
+        "p5",
+        "p6"
+      ],
+      "note": "Photographs every summer reunion."
+    },
+    {
+      "id": "p11",
+      "name": "Leo Brooks",
+      "generation": 4,
+      "years": "2012 – Present",
+      "photo": "photos/leo.jpg",
+      "spouseId": "",
+      "parentIds": [
+        "p7",
+        "p8"
+      ],
+      "note": "Earned his canoe captain badge at age 10."
+    },
+    {
+      "id": "p12",
+      "name": "Maya Brooks",
+      "generation": 4,
+      "years": "2015 – Present",
+      "photo": "photos/maya.jpg",
+      "spouseId": "",
+      "parentIds": [
+        "p7",
+        "p8"
+      ],
+      "note": "Unbeaten at camp scavenger hunts."
+    }
+  ]
+}
